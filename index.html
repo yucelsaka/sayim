@@ -34,6 +34,8 @@ document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'man
   #n .iyi { background: #1b7a45; color: #fff; } #n .iyi p { font-size: 25px; } #n .iyi small { color: #d9f0e2; } #n .kotu { background: #fdecea; }
   #d { display: flex; align-items: center; gap: 8px; background: #ffc93c; color: #1c1500; padding: 6px 10px; font-size: 14px; }
   #d span { flex: 1; } #d button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #1c1500; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; }
+  #n .kucuk { background: none; color: #1f3864; font-size: 14px; font-weight: 400; text-decoration: underline; min-height: 48px; margin-top: 14px; }
+  #n .kucuk small { color: #5b6475; font-size: 13px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -118,7 +120,7 @@ function kodIste() {
 function alindi(t) {
   goster([kart('iyi', [oge('small', saatte(t)), oge('p', 'KODUNUZ ALINDI, GEÇEBİLİRSİNİZ'), oge('small', 'Code received. You may proceed.')]),
     kart('', [oge('small', 'İnternet gelince bu sayfayı bir kez açınız, kaydınız kendiliğinden gönderilir.'), oge('small', 'When you have internet, open this page once. Your record is sent automatically.'),
-      dugme('YENİ KOD YAZ', 'Enter another code', kodIste, 'acik')])]);
+      dugme('Kodu yanlış mı yazdınız? Tekrar yazınız', 'Wrong code? Type it again', kodIste, 'kucuk')])]);
 }
 function dene() {                                // internet geldi mi?
   if (!KISI || gidiyor || cerceve || $('n').querySelector('[data-bekle]')) return;

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PRATİKON">
+<meta name="theme-color" content="#1f3864">
+<title>PRATİKON</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+// iPhone, simgeyi eklerken açık olan adresi (kişisel bağlantı) saklar; Android'de bağlantı telefonda tutulur
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'manifest.json') + '">');
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: #f2f4f7; color: #1d2433; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; padding-top: env(safe-area-inset-top); }
+  iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
+  #b { background: #1f3864; color: #fff; padding: 12px 14px; font-size: 16px; line-height: 1.45; text-align: center; }
+  #b button { display: block; width: 100%; min-height: 50px; margin-top: 8px; border: 0; border-radius: 12px; background: #ffc93c; color: #1c1500; font: 700 17px/1.2 inherit; font-family: inherit; }
+  #b .k { background: none; color: #cdd8ee; min-height: 44px; margin-top: 2px; font-size: 14px; font-weight: 400; }
+  #y { margin: auto; padding: 24px; text-align: center; font-size: 18px; line-height: 1.5; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="b" hidden></div>
+<div id="y" hidden><b>Bağlantı eksik</b><br>Yöneticinden kişisel bağlantını iste.</div>
+<script>
+var q = new URLSearchParams(location.search), $ = function (i) { return document.getElementById(i); };
+function al(n) { try { return localStorage.getItem(n) || ''; } catch (e) { return ''; } }
+function yaz(n, v) { try { localStorage.setItem(n, v); } catch (e) {} }
+var A = q.get('a') || '', K = q.get('k') || '', Y = q.get('y') || '';
+if (/^[\w-]{20,120}$/.test(A) && /^\w{6,40}$/.test(K || Y)) yaz('kapi', JSON.stringify({ a: A, k: K, y: Y }));
+var S = {}; try { S = JSON.parse(al('kapi') || '{}'); } catch (e) {}
+var U = S.a ? 'https://script.google.com/macros/s/' + S.a + '/exec' : '', ANAHTAR = '';
+
+if (!U) $('y').hidden = false;
+else {
+  var f = document.createElement('iframe');
+  f.src = U + (S.y ? '?y=' + S.y : '?k=' + S.k);
+  f.allow = 'camera; clipboard-write'; f.title = 'PRATİKON';
+  document.body.appendChild(f);
+  fetch(U + '?b=1&k=' + (S.k || S.y)).then(function (r) { return r.json(); }).then(function (r) { if (r.izin && r.anahtar) { ANAHTAR = r.anahtar; basla(); } }).catch(function () {});
+}
+
+function serit(yazi, dugme, is) {
+  var b = $('b'); b.textContent = ''; b.hidden = !yazi; if (!yazi) return;
+  yazi.split('\n').forEach(function (s, i) { if (i) b.appendChild(document.createElement('br')); b.appendChild(document.createTextNode(s)); });
+  function d(t, c, is) { var x = document.createElement('button'); x.textContent = t; x.className = c; x.onclick = is; b.appendChild(x); }
+  if (dugme) d(dugme, '', is);
+  d('Kapat', 'k', function () { serit(''); });
+}
+var masaustu = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function basla() {
+  if (IOS && !masaustu) { serit('🔔 Sayım bildirimi için bu sayfayı ana ekrana ekle:\nPaylaş → Ana Ekrana Ekle. Sonra simgeden aç.'); return; }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { serit('Bu telefon bildirimi desteklemiyor.\nTelefonunun alarmını kullan.'); return; }
+  navigator.serviceWorker.register('sw.js').then(function () {
+    if (Notification.permission === 'granted') abone(false);
+    else if (Notification.permission === 'denied') serit('🔕 Bildirim izni kapalı.\nTelefon ayarlarından PRATİKON için bildirimi aç.');
+    else serit('🔔 Sayım saati gelince telefonun haber versin.', 'BİLDİRİMİ AÇ', izin);
+  });
+}
+function izin() {
+  Notification.requestPermission().then(function (c) { if (c === 'granted') abone(true); else serit('Bildirime izin verilmedi. İstersen sayfayı yenileyip tekrar dene.'); });
+}
+function bayt(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+function abone(dene) {
+  if (dene) serit('Bildirim açılıyor…');
+  navigator.serviceWorker.ready.then(function (w) {
+    return w.pushManager.getSubscription().then(function (v) {
+      if (v && al('anahtar') !== ANAHTAR) return v.unsubscribe().then(function () { return null; });
+      return v;
+    }).then(function (v) { return v || w.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bayt(ANAHTAR) }); });
+  }).then(function (v) {
+    yaz('anahtar', ANAHTAR);
+    var j = v.toJSON(), iz = j.endpoint + '|' + (S.k || S.y), gun = new Date().toDateString();
+    if (!dene && al('gonderildi') === iz + gun) return { tamam: true };       // günde bir kez tazelemek yeter
+    return fetch(U, { method: 'POST', body: JSON.stringify({ b: 1, k: S.k || S.y, dene: dene ? 1 : 0, abone: { endpoint: j.endpoint, keys: j.keys } }) })
+      .then(function (r) { return r.json(); }).then(function (r) { if (r.tamam) yaz('gonderildi', iz + gun); return r; });
+  }).then(function (r) {
+    if (!dene) return;
+    if (r.tamam) { serit('✓ Bildirim açık. Az sonra bir deneme bildirimi gelecek.'); setTimeout(function () { serit(''); }, 8000); }
+    else serit('Bildirim açılamadı. Tekrar dene.', 'TEKRAR DENE', function () { abone(true); });
+  }).catch(function () { if (dene) serit('Bildirim açılamadı. İnterneti kontrol et.', 'TEKRAR DENE', function () { abone(true); }); });
+}
+</script>
+</body>
+</html>

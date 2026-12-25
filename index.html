@@ -32,10 +32,13 @@ document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'man
   #n button { display: block; width: 100%; min-height: 54px; margin-top: 10px; border: 0; border-radius: 12px; background: #1f3864; color: #fff; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.3; padding: 8px; }
   #n button small { color: #cdd8ee; font-weight: 400; } #n .acik { background: #e4e8ef; color: #1d2433; } #n .acik small { color: #4a5365; }
   #n .iyi { background: #1b7a45; color: #fff; } #n .iyi p { font-size: 25px; } #n .iyi small { color: #d9f0e2; } #n .kotu { background: #fdecea; }
+  #d { display: flex; align-items: center; gap: 8px; background: #ffc93c; color: #1c1500; padding: 6px 10px; font-size: 14px; }
+  #d span { flex: 1; } #d button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #1c1500; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<div id="d" hidden><b>DENEME</b><span>gerçek kayda geçmez</span><button id="dS">SIFIRLA</button><button id="dC">ÇIK</button></div>
 <div id="b" hidden></div>
 <div id="n" hidden></div>
 <div id="y" hidden><b>Bağlantı eksik</b><br>Yöneticinden kişisel bağlantını iste.</div>
@@ -46,6 +49,9 @@ function yaz(n, v) { try { localStorage.setItem(n, v); } catch (e) {} }
 var A = q.get('a') || '', K = q.get('k') || '', Y = q.get('y') || '';
 if (/^[\w-]{20,120}$/.test(A) && /^\w{6,40}$/.test(K || Y)) yaz('kapi', JSON.stringify({ a: A, k: K, y: Y }));
 var S = {}; try { S = JSON.parse(al('kapi') || '{}'); } catch (e) {}
+// yönetici personel sayfasını kendi telefonunda dener (kayda geçmez)
+var DENEME = !!S.y && /^[A-Za-z0-9]{12}$/.test(al('deneme'));
+if (DENEME) S = { a: S.a, k: al('deneme'), y: '' };
 var U = S.a ? 'https://script.google.com/macros/s/' + S.a + '/exec' : '', ANAHTAR = '';
 
 var KISI = !!U && !S.y, cerceve = null, hazir = false, gidiyor = false;
@@ -151,10 +157,20 @@ function soruSor(x) {
   var k = kart('', l); k.setAttribute('data-bekle', 1); goster([k]);
 }
 window.addEventListener('message', function (e) {   // asıl sayfadan: açıldı / kod gönderilemedi
-  if (!KISI || !cerceve || !/^https:\/\/([\w-]+\.)*(googleusercontent|google)\.com$/.test(e.origin) || !e.data) return;
+  if (!cerceve || !/^https:\/\/([\w-]+\.)*(googleusercontent|google)\.com$/.test(e.origin) || !e.data) return;
+  if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); location.reload(); return; }
+  if (!KISI) return;
   if (e.data.pkod === 'hazir') { hazir = true; e.source.postMessage({ pkod: 'burada' }, e.origin); }
   if (e.data.pkod === 'kod' && /^\d{3}$/.test(e.data.kod) && Math.abs(Date.now() - e.data.t) < 600000 && ekle(e.data.kod, e.data.t, String(e.data.c || ''))) alindi(e.data.t);
 });
+if (DENEME) {
+  $('d').hidden = false;
+  $('dC').onclick = function () { kuyrukYaz([]); try { localStorage.removeItem('deneme'); } catch (e) {} location.reload(); };
+  $('dS').onclick = function () {
+    var b = $('dS'); b.disabled = true; kuyrukYaz([]);
+    iste(U, { method: 'POST', body: JSON.stringify({ q: 2, k: S.k }) }, 20).then(function () { location.reload(); }, function () { b.disabled = false; b.textContent = 'İNTERNET YOK'; setTimeout(function () { b.textContent = 'SIFIRLA'; }, 3000); });
+  };
+}
 window.addEventListener('online', dene);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') dene(); });
 setInterval(function () { if (document.visibilityState === 'visible') dene(); }, 15000);

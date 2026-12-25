@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,11 +18,11 @@ document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'man
 </script>
 <style>
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
   body { display: flex; flex-direction: column; background: #f2f4f7; color: #1d2433; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; padding-top: env(safe-area-inset-top); }
   iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
   #b { background: #1f3864; color: #fff; padding: 12px 14px; font-size: 16px; line-height: 1.45; text-align: center; }
-  #b button { display: block; width: 100%; min-height: 50px; margin-top: 8px; border: 0; border-radius: 12px; background: #ffc93c; color: #1c1500; font: 700 17px/1.2 inherit; font-family: inherit; }
+  #b button { display: block; width: 100%; min-height: 50px; margin-top: 8px; border: 0; border-radius: 12px; background: #ffc93c; color: #1c1500; font-weight: 700; font-size: 17px; line-height: 1.2; font-family: inherit; }
   #b .k { background: none; color: #cdd8ee; min-height: 44px; margin-top: 2px; font-size: 14px; font-weight: 400; }
   #y { margin: auto; padding: 24px; text-align: center; font-size: 18px; line-height: 1.5; }
   #n { flex: 1; overflow: auto; padding: 18px; text-align: center; }
@@ -177,6 +177,9 @@ if (DENEME) {
     iste(U, { method: 'POST', body: JSON.stringify({ q: 2, k: S.k }) }, 20).then(function () { location.reload(); }, function () { b.disabled = false; b.textContent = 'İNTERNET YOK'; setTimeout(function () { b.textContent = 'SIFIRLA'; }, 3000); });
   };
 }
+// iPhone klavye açılınca sayfayı yukarı iter; klavye kapanınca yerine getir
+function yerine() { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }
+if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (visualViewport.height > window.innerHeight - 80) { yerine(); setTimeout(yerine, 300); } });
 window.addEventListener('online', dene);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') dene(); });
 setInterval(function () { if (document.visibilityState === 'visible') dene(); }, 15000);

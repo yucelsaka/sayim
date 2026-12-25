@@ -33,14 +33,14 @@ document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'man
   #n button small { color: #cdd8ee; font-weight: 400; } #n .acik { background: #e4e8ef; color: #1d2433; } #n .acik small { color: #4a5365; }
   #n .iyi { background: #1b7a45; color: #fff; } #n .iyi p { font-size: 25px; } #n .iyi small { color: #d9f0e2; } #n .kotu { background: #fdecea; }
   #d { display: flex; align-items: center; gap: 8px; background: #ffc93c; color: #1c1500; padding: 6px 10px; font-size: 14px; }
-  #d span { flex: 1; } #d button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #1c1500; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; }
+  #d span { flex: 1; } #d button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #1c1500; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; }
   #n .kucuk { background: none; color: #1f3864; font-size: 14px; font-weight: 400; text-decoration: underline; min-height: 48px; margin-top: 14px; }
   #n .kucuk small { color: #5b6475; font-size: 13px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div id="d" hidden><b>DENEME</b><span>gerçek kayda geçmez</span><button id="dS">SIFIRLA</button><button id="dC">ÇIK</button></div>
+<div id="d" hidden><b>DENEME</b><span>kayda geçmez</span><button id="dK" hidden></button><button id="dS">SIFIRLA</button><button id="dC">ÇIK</button></div>
 <div id="b" hidden></div>
 <div id="n" hidden></div>
 <div id="y" hidden><b>Bağlantı eksik</b><br>Yöneticinden kişisel bağlantını iste.</div>
@@ -160,14 +160,18 @@ function soruSor(x) {
 }
 window.addEventListener('message', function (e) {   // asıl sayfadan: açıldı / kod gönderilemedi
   if (!cerceve || !/^https:\/\/([\w-]+\.)*(googleusercontent|google)\.com$/.test(e.origin) || !e.data) return;
-  if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); location.reload(); return; }
+  if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); yaz('deneme2', /^[A-Za-z0-9]{12}$/.test(e.data.k2) ? e.data.k2 : ''); location.reload(); return; }
   if (!KISI) return;
   if (e.data.pkod === 'hazir') { hazir = true; e.source.postMessage({ pkod: 'burada' }, e.origin); }
   if (e.data.pkod === 'kod' && /^\d{3}$/.test(e.data.kod) && Math.abs(Date.now() - e.data.t) < 600000 && ekle(e.data.kod, e.data.t, String(e.data.c || ''))) alindi(e.data.t);
 });
 if (DENEME) {
   $('d').hidden = false;
-  $('dC').onclick = function () { kuyrukYaz([]); try { localStorage.removeItem('deneme'); } catch (e) {} location.reload(); };
+  if (al('deneme2')) {                           // grup sohbetini tek telefonda denemek için ikinci kişi
+    $('dK').hidden = false; $('dK').textContent = al('denemeNo') === '2' ? '1. KİŞİ' : '2. KİŞİ';
+    $('dK').onclick = function () { var a = al('deneme'); yaz('deneme', al('deneme2')); yaz('deneme2', a); yaz('denemeNo', al('denemeNo') === '2' ? '1' : '2'); location.reload(); };
+  }
+  $('dC').onclick = function () { kuyrukYaz([]); try { ['deneme', 'deneme2', 'denemeNo'].forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {} location.reload(); };
   $('dS').onclick = function () {
     var b = $('dS'); b.disabled = true; kuyrukYaz([]);
     iste(U, { method: 'POST', body: JSON.stringify({ q: 2, k: S.k }) }, 20).then(function () { location.reload(); }, function () { b.disabled = false; b.textContent = 'İNTERNET YOK'; setTimeout(function () { b.textContent = 'SIFIRLA'; }, 3000); });
@@ -186,12 +190,12 @@ function serit(yazi, dugme, is) {
 }
 var masaustu = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 function basla() {
-  if (IOS && !masaustu) { serit('🔔 Sayım bildirimi için bu sayfayı ana ekrana ekle:\nPaylaş → Ana Ekrana Ekle. Sonra simgeden aç.'); return; }
+  if (IOS && !masaustu) { serit('🔔 Bildirim gelsin diye bu sayfayı ana ekrana ekle:\nPaylaş → Ana Ekrana Ekle. Sonra simgeden aç.'); return; }
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { serit('Bu telefon bildirimi desteklemiyor.\nTelefonunun alarmını kullan.'); return; }
   navigator.serviceWorker.register('sw.js').then(function () {
     if (Notification.permission === 'granted') abone(false);
     else if (Notification.permission === 'denied') serit('🔕 Bildirim izni kapalı.\nTelefon ayarlarından PRATİKON için bildirimi aç.');
-    else serit('🔔 Sayım saati gelince telefonun haber versin.', 'BİLDİRİMİ AÇ', izin);
+    else serit('🔔 Mesaj ve sayım haberleri telefonunuza gelsin.\nGet messages on your phone.', 'BİLDİRİMİ AÇ', izin);
   });
 }
 function izin() {
